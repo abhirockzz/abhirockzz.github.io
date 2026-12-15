@@ -6,7 +6,7 @@
     <generator>Hugo -- gohugo.io</generator>
     <language>en</language>
     <copyright>© Abhishek Gupta, 2025</copyright>
-    <lastBuildDate>Thu, 03 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 00:00:00 +0000</lastBuildDate>
     
 	  <atom:link href="https://abhirockzz.github.io/tags/langchain/index.xml" rel="self" type="application/rss+xml" />
     
@@ -15,6 +15,83 @@
         
       
     
+    
+    <item>
+      <title>Building a LangSmith Managed Agent in Studio, without writing code</title>
+      <link>https://abhirockzz.github.io/blog/langsmith-managed-agent-in-studio/</link>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
+      
+      <guid>https://abhirockzz.github.io/blog/langsmith-managed-agent-in-studio/</guid>
+      <description>
+        
+        
+        &lt;p&gt;&lt;img src=&#34;https://abhirockzz.github.io/blog/langsmith-managed-agent-in-studio/hero.jpg&#34; alt=&#34;A chat prompt flows into a trip-planning workflow with a mapped route and an itinerary card&#34;  loading=&#34;lazy&#34; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a href=&#34;https://docs.langchain.com/langsmith/python/managed-agents-overview&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;LangSmith Managed Agents&lt;/a&gt; is LangChain&amp;rsquo;s way to run persistent agents: the runtime, memory, schedules and tracing come with it, so you don&amp;rsquo;t have to put them together yourself. You can build these agents in code, or in Studio, where you describe what you want in plain language and refine it from there.&lt;/p&gt;
+&lt;p&gt;The example I&amp;rsquo;ll use is a small trip planner, and everything you need to build it yourself (step-by-step instructions, the skill file and example output) is in the &lt;a href=&#34;https://github.com/abhirockzz/langsmith-managed-agents-series/tree/main/01-trip-scout&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;GitHub repo&lt;/a&gt;.&lt;/p&gt;
+&lt;blockquote&gt;
+  &lt;p&gt;At the time of writing, LangChain is offering free access to LangSmith Plus for new subscribers through the end of 2026, which covers everything here.&lt;/p&gt;
+
+&lt;/blockquote&gt;
+&lt;h2 data-hextra-search-id=&#34;building-the-trip-planner&#34;&gt;Building the trip planner&lt;span class=&#34;hx:absolute hx:-mt-20&#34; id=&#34;building-the-trip-planner&#34;&gt;&lt;/span&gt;
+    &lt;a href=&#34;#building-the-trip-planner&#34; class=&#34;subheading-anchor&#34; aria-label=&#34;Permalink for this section&#34;&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The agent takes a city and dates, searches the web for what&amp;rsquo;s on, writes a one-page brief with a source link on every line, and remembers your travel preferences. I started with this one-sentence description in Studio:&lt;/p&gt;
+&lt;div class=&#34;hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code&#34;&gt;
+
+&lt;div&gt;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-text&#34; data-lang=&#34;text&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;Build me an agent that plans short city trips: given a city and dates, it searches the web for what&amp;#39;s on, writes a one-page brief with source links, and remembers my travel preferences.&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&#34;hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0&#34;&gt;
+  &lt;button
+    class=&#34;hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50&#34;
+    title=&#34;Copy code&#34;
+    aria-label=&#34;Copy code&#34;
+    data-copied-label=&#34;Copied!&#34;
+  &gt;
+    &lt;div class=&#34;hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4&#34;&gt;&lt;/div&gt;
+&lt;div class=&#34;hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4&#34;&gt;&lt;/div&gt;
+  &lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;Studio turned that into a draft with a name, instructions, a model and a web search connection, which I reviewed and saved. Then I asked the agent in its chat to create a skill called &lt;code&gt;trip-brief&lt;/code&gt;. The skill holds the details of the research (closures and weather warnings, what&amp;rsquo;s on, getting around) and the format of the brief, so I can change either one later without touching the agent&amp;rsquo;s main instructions.&lt;/p&gt;
+&lt;h2 data-hextra-search-id=&#34;trying-it-out&#34;&gt;Trying it out&lt;span class=&#34;hx:absolute hx:-mt-20&#34; id=&#34;trying-it-out&#34;&gt;&lt;/span&gt;
+    &lt;a href=&#34;#trying-it-out&#34; class=&#34;subheading-anchor&#34; aria-label=&#34;Permalink for this section&#34;&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Once the agent is saved, open a chat with it and give it a trip along with a couple of preferences, for example:&lt;/p&gt;
+&lt;div class=&#34;hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code&#34;&gt;
+
+&lt;div&gt;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-text&#34; data-lang=&#34;text&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;Lisbon, 12–15 Jan 2027. I hate early starts and love food markets.&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&#34;hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0&#34;&gt;
+  &lt;button
+    class=&#34;hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50&#34;
+    title=&#34;Copy code&#34;
+    aria-label=&#34;Copy code&#34;
+    data-copied-label=&#34;Copied!&#34;
+  &gt;
+    &lt;div class=&#34;hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4&#34;&gt;&lt;/div&gt;
+&lt;div class=&#34;hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4&#34;&gt;&lt;/div&gt;
+  &lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;The agent searches the web for those dates and writes the brief in the format its skill describes. When the brief is ready, ask it to remember your preferences for future trips. That small request brings out the two things that make a Managed Agent feel different from a regular chat.&lt;/p&gt;
+&lt;h3 data-hextra-search-id=&#34;approving-changes-the-agent-makes-to-itself&#34;&gt;Approving changes the agent makes to itself&lt;span class=&#34;hx:absolute hx:-mt-20&#34; id=&#34;approving-changes-the-agent-makes-to-itself&#34;&gt;&lt;/span&gt;
+    &lt;a href=&#34;#approving-changes-the-agent-makes-to-itself&#34; class=&#34;subheading-anchor&#34; aria-label=&#34;Permalink for this section&#34;&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;The agent can improve its own instructions as it works, and you get to see every change before it&amp;rsquo;s made. To save your preferences it has to edit &lt;code&gt;AGENTS.md&lt;/code&gt;, the file that holds its instructions and memory, so it pauses and shows you an approval card with the exact diff. Here the diff is a single added line, &amp;ldquo;The traveler prefers avoiding early starts and loves food markets&amp;rdquo;, and the run waits until you approve or reject it.&lt;/p&gt;
+&lt;p&gt;The agent also suggests edits on its own. With the Fast model you&amp;rsquo;ll see one on most runs, such as copying the brief format into its instructions or rewording its rule about when to save preferences. Some of these are useful and some aren&amp;rsquo;t, and you can reject any of them while the run carries on as normal. This comes from the &lt;strong&gt;Update memory and instructions&lt;/strong&gt; setting under &lt;strong&gt;Edit &amp;gt; Memory&lt;/strong&gt;, which is set to &lt;strong&gt;Ask&lt;/strong&gt; by default. The card has an &lt;strong&gt;Always approve memory updates&lt;/strong&gt; option, but I&amp;rsquo;d leave it on &lt;strong&gt;Ask&lt;/strong&gt;, since every change you accept shapes how the agent behaves in all future chats.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://abhirockzz.github.io/blog/langsmith-managed-agent-in-studio/approve-preferences.jpg&#34; alt=&#34;The agent asking for approval before saving the travel preferences&#34;  loading=&#34;lazy&#34; /&gt;&lt;/p&gt;
+&lt;h3 data-hextra-search-id=&#34;preferences-that-carry-over-to-new-chats&#34;&gt;Preferences that carry over to new chats&lt;span class=&#34;hx:absolute hx:-mt-20&#34; id=&#34;preferences-that-carry-over-to-new-chats&#34;&gt;&lt;/span&gt;
+    &lt;a href=&#34;#preferences-that-carry-over-to-new-chats&#34; class=&#34;subheading-anchor&#34; aria-label=&#34;Permalink for this section&#34;&gt;&lt;/a&gt;&lt;/h3&gt;&lt;p&gt;You only have to tell the agent your preferences once. Start a new chat and ask for a different trip without mentioning them:&lt;/p&gt;
+&lt;div class=&#34;hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code&#34;&gt;
+
+&lt;div&gt;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-text&#34; data-lang=&#34;text&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;Kyoto, 3–6 Feb 2027.&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&#34;hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0&#34;&gt;
+  &lt;button
+    class=&#34;hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50&#34;
+    title=&#34;Copy code&#34;
+    aria-label=&#34;Copy code&#34;
+    data-copied-label=&#34;Copied!&#34;
+  &gt;
+    &lt;div class=&#34;hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4&#34;&gt;&lt;/div&gt;
+&lt;div class=&#34;hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4&#34;&gt;&lt;/div&gt;
+  &lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;This chat has none of the Lisbon conversation in it, but the line the agent saved is now part of its instructions, so the Kyoto brief is planned around your preferences without you restating them. If your preferences change, open &lt;code&gt;AGENTS.md&lt;/code&gt; under &lt;strong&gt;Edit &amp;gt; Memory&lt;/strong&gt;, where you can read exactly what the agent saved and edit or remove it yourself.&lt;/p&gt;
+&lt;h2 data-hextra-search-id=&#34;wrapping-up&#34;&gt;Wrapping up&lt;span class=&#34;hx:absolute hx:-mt-20&#34; id=&#34;wrapping-up&#34;&gt;&lt;/span&gt;
+    &lt;a href=&#34;#wrapping-up&#34; class=&#34;subheading-anchor&#34; aria-label=&#34;Permalink for this section&#34;&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Thanks for reading! I hope this gives you a feel for building a Managed Agent in Studio without writing any code. The easiest way to get comfortable with it is to build the trip planner yourself with the README in the &lt;a href=&#34;https://github.com/abhirockzz/langsmith-managed-agents-series/tree/main/01-trip-scout&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;GitHub repo&lt;/a&gt; and point it at a trip you actually have coming up. Once you&amp;rsquo;ve seen a few of its approval cards, try describing an agent for something you do every week and let Studio take the first pass at it. If you build something with it, I&amp;rsquo;d love to hear what it does.&lt;/p&gt;
+
+      </description>
+    </item>
     
     <item>
       <title>Agent Harness Benchmark: TrueForge, LangChain, and Claude</title>
